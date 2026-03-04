@@ -1,0 +1,1743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🏆 Chore Champions</title>
+<style>
+/* ===== ROOT VARIABLES ===== */
+:root {
+  --c1: #7c3aed;
+  --c1-l: #ede9fe;
+  --c1-d: #5b21b6;
+  --c2: #e11d48;
+  --c2-l: #ffe4e6;
+  --c2-d: #be123c;
+  --gold: #d97706;
+  --gold-l: #fef3c7;
+  --green: #059669;
+  --green-l: #d1fae5;
+  --bg: #f1f5f9;
+  --white: #ffffff;
+  --text: #0f172a;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --r: 16px;
+  --r-sm: 10px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 16px rgba(0,0,0,0.06);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.14);
+}
+
+/* ===== RESET ===== */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { height: 100%; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100%;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+button { font-family: inherit; cursor: pointer; }
+input, select { font-family: inherit; }
+
+/* ===== APP WRAPPER ===== */
+#app {
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* ===== UTILITY ===== */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+
+/* ===== LOGIN VIEW ===== */
+.login-bg {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 24px 48px;
+  background: linear-gradient(150deg, #4f46e5 0%, #7c3aed 50%, #a21caf 100%);
+}
+.login-logo { font-size: 56px; margin-bottom: 10px; }
+.login-title {
+  color: #fff;
+  font-size: 34px;
+  font-weight: 900;
+  letter-spacing: -0.5px;
+  text-align: center;
+  margin-bottom: 6px;
+}
+.login-sub {
+  color: rgba(255,255,255,0.75);
+  font-size: 16px;
+  margin-bottom: 36px;
+  text-align: center;
+}
+.login-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  width: 100%;
+  max-width: 340px;
+  margin-bottom: 32px;
+}
+.login-card {
+  background: #fff;
+  border-radius: 20px;
+  padding: 28px 12px 22px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: 0 6px 28px rgba(0,0,0,0.18);
+  border: 3px solid transparent;
+  user-select: none;
+}
+.login-card:active { transform: scale(0.94) !important; }
+.login-card[data-kid="kid1"] { border-color: var(--c1); }
+.login-card[data-kid="kid2"] { border-color: var(--c2); }
+.login-card:hover { transform: translateY(-5px); box-shadow: 0 14px 40px rgba(0,0,0,0.22); }
+.lc-avatar { font-size: 54px; display: block; margin-bottom: 10px; line-height: 1; }
+.lc-name {
+  display: block;
+  font-size: 19px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+.login-card[data-kid="kid1"] .lc-name { color: var(--c1); }
+.login-card[data-kid="kid2"] .lc-name { color: var(--c2); }
+.lc-pts {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 50px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+}
+.login-card[data-kid="kid1"] .lc-pts { background: var(--c1); }
+.login-card[data-kid="kid2"] .lc-pts { background: var(--c2); }
+.login-admin-btn {
+  background: rgba(255,255,255,0.15);
+  border: 1.5px solid rgba(255,255,255,0.3);
+  color: rgba(255,255,255,0.85);
+  padding: 10px 22px;
+  border-radius: 50px;
+  font-size: 14px;
+  font-weight: 600;
+  transition: all 0.15s;
+}
+.login-admin-btn:hover { background: rgba(255,255,255,0.25); }
+
+/* ===== APP SHELL ===== */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+}
+.h-avatar { font-size: 30px; flex-shrink: 0; }
+.h-name { font-size: 17px; font-weight: 800; }
+.h-pts {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 16px;
+  font-weight: 800;
+  padding: 6px 14px;
+  border-radius: 50px;
+  transition: background 0.2s;
+}
+.h-pts.k1 { background: var(--c1-l); color: var(--c1); }
+.h-pts.k2 { background: var(--c2-l); color: var(--c2); }
+.h-logout {
+  background: none;
+  border: none;
+  font-size: 22px;
+  padding: 4px 6px;
+  border-radius: 8px;
+  color: var(--muted);
+  transition: background 0.15s;
+  line-height: 1;
+}
+.h-logout:hover { background: var(--border); }
+
+.tab-content {
+  flex: 1;
+  padding: 16px 14px 100px;
+  overflow-y: auto;
+}
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  background: var(--white);
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  z-index: 50;
+  box-shadow: 0 -2px 12px rgba(0,0,0,0.06);
+}
+.nav-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 10px 4px 12px;
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  transition: color 0.15s;
+}
+.nav-btn .ni { font-size: 24px; line-height: 1; }
+.nav-btn.active { color: var(--c1); }
+.nav-btn.active.k2 { color: var(--c2); }
+
+/* ===== SHARED COMPONENTS ===== */
+.section-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.section-title { font-size: 18px; font-weight: 800; }
+.section-date { font-size: 12px; color: var(--muted); }
+
+.card {
+  background: var(--white);
+  border-radius: var(--r);
+  box-shadow: var(--shadow);
+}
+
+.empty {
+  text-align: center;
+  padding: 48px 24px;
+  color: var(--muted);
+}
+.empty .ei { font-size: 48px; display: block; margin-bottom: 12px; }
+.empty p { font-size: 15px; line-height: 1.5; }
+
+/* ===== PROGRESS BAR ===== */
+.prog-card {
+  background: var(--white);
+  border-radius: var(--r);
+  box-shadow: var(--shadow);
+  padding: 14px 16px;
+  margin-bottom: 14px;
+}
+.prog-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.prog-row strong { color: var(--text); font-weight: 700; }
+.prog-track {
+  height: 10px;
+  background: var(--border);
+  border-radius: 50px;
+  overflow: hidden;
+}
+.prog-fill {
+  height: 100%;
+  border-radius: 50px;
+  transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.prog-fill.k1 { background: linear-gradient(90deg, var(--c1), #a78bfa); }
+.prog-fill.k2 { background: linear-gradient(90deg, var(--c2), #fb7185); }
+
+/* ===== ALL DONE BANNER ===== */
+.all-done {
+  background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+  border: 2px solid var(--green);
+  border-radius: var(--r);
+  padding: 18px 16px;
+  text-align: center;
+  margin-bottom: 14px;
+}
+.all-done .ad-icon { font-size: 32px; margin-bottom: 6px; }
+.all-done .ad-title { font-weight: 800; color: var(--green); font-size: 17px; }
+.all-done .ad-sub { color: #065f46; font-size: 13px; margin-top: 3px; }
+
+/* ===== CHORE ITEMS ===== */
+.chore-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 14px;
+  background: var(--white);
+  border-radius: var(--r);
+  margin-bottom: 10px;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.15s;
+  border: 2px solid transparent;
+  position: relative;
+}
+.chore-item:active { transform: scale(0.97); }
+.chore-item.done { background: #fafafa; border-color: var(--green); }
+.chore-cb {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2.5px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 15px;
+  transition: all 0.2s ease;
+}
+.chore-item.done .chore-cb {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+.chore-emoji { font-size: 26px; flex-shrink: 0; }
+.chore-info { flex: 1; min-width: 0; }
+.chore-name {
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chore-item.done .chore-name { text-decoration: line-through; color: var(--muted); }
+.chore-pts { font-size: 13px; color: var(--gold); font-weight: 700; margin-top: 2px; }
+
+@keyframes chorePopk1 {
+  0%   { box-shadow: 0 0 0 0 rgba(124,58,237,0.5); }
+  70%  { box-shadow: 0 0 0 14px rgba(124,58,237,0); }
+  100% { box-shadow: 0 0 0 0 rgba(124,58,237,0); }
+}
+@keyframes chorePopk2 {
+  0%   { box-shadow: 0 0 0 0 rgba(225,29,72,0.5); }
+  70%  { box-shadow: 0 0 0 14px rgba(225,29,72,0); }
+  100% { box-shadow: 0 0 0 0 rgba(225,29,72,0); }
+}
+.chore-item.pop-k1 { animation: chorePopk1 0.45s ease; }
+.chore-item.pop-k2 { animation: chorePopk2 0.45s ease; }
+
+/* ===== SHOP ===== */
+.shop-balance {
+  background: var(--white);
+  border-radius: var(--r);
+  box-shadow: var(--shadow);
+  padding: 22px 16px 18px;
+  text-align: center;
+  margin-bottom: 16px;
+}
+.sb-label { font-size: 13px; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+.sb-amount { font-size: 46px; font-weight: 900; color: var(--gold); line-height: 1; }
+.sb-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+.rewards-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.reward-card {
+  background: var(--white);
+  border-radius: var(--r);
+  box-shadow: var(--shadow);
+  padding: 18px 12px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.15s;
+  border: 2px solid transparent;
+}
+.reward-card.can { cursor: default; }
+.reward-card.can:hover { transform: translateY(-3px); border-color: var(--gold); }
+.reward-card.broke { opacity: 0.55; pointer-events: none; }
+.r-emoji { font-size: 38px; line-height: 1; }
+.r-title { font-size: 12.5px; font-weight: 700; line-height: 1.35; }
+.r-cost {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 10px;
+  background: var(--gold-l);
+  border-radius: 50px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--gold);
+}
+.r-btn {
+  width: 100%;
+  padding: 8px;
+  border-radius: 8px;
+  border: none;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  transition: opacity 0.15s;
+}
+.r-btn:active { opacity: 0.8; }
+.r-btn.k1 { background: var(--c1); }
+.r-btn.k2 { background: var(--c2); }
+
+/* ===== LEADERBOARD ===== */
+.lb-item {
+  background: var(--white);
+  border-radius: var(--r);
+  box-shadow: var(--shadow);
+  padding: 18px 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 12px;
+  border: 2px solid transparent;
+  transition: border-color 0.3s;
+}
+.lb-item.leader { border-color: var(--gold); }
+.lb-rank { font-size: 28px; font-weight: 900; width: 36px; text-align: center; }
+.lb-avatar { font-size: 38px; }
+.lb-info { flex: 1; }
+.lb-name { font-size: 18px; font-weight: 800; }
+.lb-total { font-size: 24px; font-weight: 900; line-height: 1.1; }
+.lb-total small { font-size: 13px; color: var(--muted); font-weight: 500; }
+.lb-bar-track { height: 8px; background: var(--border); border-radius: 50px; margin-top: 6px; overflow: hidden; }
+.lb-bar-fill {
+  height: 100%;
+  border-radius: 50px;
+  transition: width 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.lb-bar-fill.k1 { background: linear-gradient(90deg, var(--c1), #a78bfa); }
+.lb-bar-fill.k2 { background: linear-gradient(90deg, var(--c2), #fb7185); }
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 16px;
+}
+.stat-card {
+  background: var(--white);
+  border-radius: var(--r);
+  box-shadow: var(--shadow);
+  padding: 16px 12px;
+  text-align: center;
+  border-top: 3px solid var(--border);
+}
+.stat-card.k1 { border-top-color: var(--c1); }
+.stat-card.k2 { border-top-color: var(--c2); }
+.stat-avatar { font-size: 26px; margin-bottom: 4px; }
+.stat-val { font-size: 28px; font-weight: 900; }
+.stat-val.gold { color: var(--gold); }
+.stat-val.k1 { color: var(--c1); }
+.stat-val.k2 { color: var(--c2); }
+.stat-lbl { font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 3px; text-transform: uppercase; letter-spacing: 0.3px; }
+.stat-sub { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+/* ===== MODALS ===== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15,23,42,0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  padding: 20px;
+  backdrop-filter: blur(2px);
+}
+.modal {
+  background: var(--white);
+  border-radius: 22px;
+  padding: 28px 24px;
+  width: 100%;
+  max-width: 360px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-lg);
+  animation: modalIn 0.2s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(0.88) translateY(16px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+.modal-emoji { font-size: 52px; display: block; text-align: center; margin-bottom: 10px; }
+.modal-title { font-size: 21px; font-weight: 800; text-align: center; margin-bottom: 6px; }
+.modal-text { color: var(--muted); text-align: center; font-size: 15px; line-height: 1.5; margin-bottom: 22px; }
+.modal-btns { display: flex; gap: 10px; }
+.btn {
+  flex: 1;
+  padding: 13px 18px;
+  border-radius: 50px;
+  border: none;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.15s, transform 0.12s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.btn:active { transform: scale(0.96); }
+.btn-ghost { background: var(--border); color: var(--text); }
+.btn-primary { background: var(--c1); color: #fff; }
+.btn-red { background: #ef4444; color: #fff; }
+.btn-green { background: var(--green); color: #fff; }
+.btn-full { width: 100%; flex: none; }
+
+/* ===== PIN INPUT ===== */
+.pin-wrap { margin: 16px 0; }
+.pin-field {
+  width: 100%;
+  padding: 14px;
+  border: 2px solid var(--border);
+  border-radius: var(--r-sm);
+  font-size: 28px;
+  text-align: center;
+  letter-spacing: 12px;
+  outline: none;
+  transition: border-color 0.15s;
+  background: var(--bg);
+}
+.pin-field:focus { border-color: var(--c1); background: #fff; }
+.pin-err { color: #ef4444; text-align: center; font-size: 13px; font-weight: 600; margin-top: 6px; min-height: 18px; }
+
+/* ===== FORMS ===== */
+.form-field { margin-bottom: 14px; }
+.form-label { display: block; font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.3px; }
+.form-input, .form-select {
+  width: 100%;
+  padding: 12px 14px;
+  border: 2px solid var(--border);
+  border-radius: var(--r-sm);
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.15s;
+  background: var(--bg);
+  color: var(--text);
+}
+.form-input:focus, .form-select:focus { border-color: var(--c1); background: #fff; }
+
+/* ===== ADMIN VIEW ===== */
+.admin-wrap { padding: 14px 14px 48px; }
+.admin-hd {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+  padding-top: 6px;
+}
+.admin-back {
+  background: var(--border);
+  border: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.admin-section {
+  background: var(--white);
+  border-radius: var(--r);
+  box-shadow: var(--shadow);
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+.admin-sh {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 16px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+}
+.admin-sh-add {
+  background: var(--c1);
+  color: #fff;
+  border: none;
+  padding: 5px 13px;
+  border-radius: 50px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.admin-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.admin-row:last-child { border-bottom: none; }
+.admin-row-emoji { font-size: 24px; flex-shrink: 0; }
+.admin-row-info { flex: 1; min-width: 0; }
+.admin-row-title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.admin-row-sub { font-size: 12px; color: var(--muted); }
+.admin-edit-btn {
+  background: var(--border);
+  border: none;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.admin-del {
+  background: #fee2e2;
+  border: none;
+  color: #dc2626;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.admin-empty { padding: 16px; text-align: center; color: var(--muted); font-size: 13px; }
+.danger-zone {
+  background: #fff5f5;
+  border: 2px solid #fca5a5;
+  border-radius: var(--r);
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+.danger-zone .admin-sh { background: #fee2e2; color: #dc2626; border-bottom-color: #fca5a5; }
+.danger-btns { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.danger-btn {
+  padding: 13px;
+  background: #fee2e2;
+  color: #dc2626;
+  border: 1.5px solid #fca5a5;
+  border-radius: var(--r-sm);
+  font-size: 14px;
+  font-weight: 700;
+  transition: background 0.15s;
+}
+.danger-btn:hover { background: #fecaca; }
+
+/* ===== POINT TOAST ===== */
+#point-toast {
+  position: fixed;
+  top: 76px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-10px);
+  background: var(--green);
+  color: #fff;
+  padding: 9px 22px;
+  border-radius: 50px;
+  font-size: 18px;
+  font-weight: 800;
+  z-index: 400;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s, transform 0.25s;
+  white-space: nowrap;
+  box-shadow: 0 4px 20px rgba(5,150,105,0.4);
+}
+#point-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+#point-toast.neg { background: var(--c2); box-shadow: 0 4px 20px rgba(225,29,72,0.4); }
+
+/* ===== CONFETTI CANVAS ===== */
+#confetti-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 300;
+}
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+/* ===== SPINNER ===== */
+@keyframes spin { to { transform: rotate(360deg); } }
+.spinner { width: 36px; height: 36px; border: 3px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 24px auto 0; }
+</style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+<div id="point-toast"></div>
+<div id="app"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script>
+'use strict';
+
+/* ================================================
+   FIREBASE CONFIG
+   -----------------------------------------------
+   1. Go to console.firebase.google.com
+   2. Create a project → click the </> Web icon → Register app
+   3. Copy your firebaseConfig values below
+   4. In Firestore Database → Create database → Test mode
+   5. Save the file and drag it to netlify.com/drop
+================================================ */
+const FIREBASE_CONFIG = {
+  apiKey:            'AIzaSyDHDRGw7qI4HouRE_os3HNLLYjyh_5kbYI',
+  authDomain:        'chore-champions-fa29c.firebaseapp.com',
+  projectId:         'chore-champions-fa29c',
+  storageBucket:     'chore-champions-fa29c.firebasestorage.app',
+  messagingSenderId: '1092146400833',
+  appId:             '1:1092146400833:web:1763f39d6f84ec4b3fc0c0',
+};
+
+const IS_CONFIGURED = !Object.values(FIREBASE_CONFIG).some(v => v.startsWith('YOUR_'));
+
+/* ================================================
+   STATE
+================================================ */
+
+const DEFAULTS = {
+  kids: [
+    { id: 'kid1', name: 'Player 1', emoji: '🦁', points: 0, totalEarned: 0 },
+    { id: 'kid2', name: 'Player 2', emoji: '🐯', points: 0, totalEarned: 0 },
+  ],
+  chores: [
+    { id: 'ch1',  title: 'Make your bed',          points: 10, assignedTo: 'both', emoji: '🛏️' },
+    { id: 'ch2',  title: 'Tidy your room',          points: 15, assignedTo: 'both', emoji: '🧹' },
+    { id: 'ch3',  title: 'Set the table',           points: 10, assignedTo: 'kid1', emoji: '🍽️' },
+    { id: 'ch4',  title: 'Put clothes away',        points: 10, assignedTo: 'kid2', emoji: '👕' },
+    { id: 'ch5',  title: 'Empty the dishwasher',   points: 15, assignedTo: 'kid1', emoji: '🍴' },
+    { id: 'ch6',  title: 'Feed the pet',            points: 10, assignedTo: 'kid2', emoji: '🐾' },
+    { id: 'ch7',  title: 'Take the bins out',       points: 20, assignedTo: 'kid1', emoji: '🗑️' },
+    { id: 'ch8',  title: 'Help with dinner',        points: 15, assignedTo: 'kid2', emoji: '🥗' },
+    { id: 'ch9',  title: 'Brush teeth (morning)',   points: 5,  assignedTo: 'both', emoji: '🦷' },
+    { id: 'ch10', title: 'Brush teeth (night)',     points: 5,  assignedTo: 'both', emoji: '🌙' },
+  ],
+  rewards: [
+    { id: 'r1', title: 'Extra 30 min screen time', cost: 50,  emoji: '📱' },
+    { id: 'r2', title: 'Choose the Friday film',   cost: 100, emoji: '🎬' },
+    { id: 'r3', title: 'Stay up 30 min later',     cost: 75,  emoji: '🌙' },
+    { id: 'r4', title: 'Pick dinner tonight',      cost: 60,  emoji: '🍕' },
+    { id: 'r5', title: 'Friend sleepover',         cost: 200, emoji: '🎉' },
+    { id: 'r6', title: 'Choose the day trip',      cost: 300, emoji: '🎡' },
+  ],
+  completions: {}, // { 'YYYY-MM-DD': { 'choreId:kidId': true } }
+  redemptions: [], // { kidId, rewardId, rewardTitle, cost, date }
+  adminPin: '1234',
+};
+
+// In-memory state cache — populated by Firestore onSnapshot
+let memState = null;
+let db = null;
+let STATE_REF = null;
+let appReady = false;
+
+function getState() {
+  return memState || JSON.parse(JSON.stringify(DEFAULTS));
+}
+
+function saveState(state) {
+  memState = state;
+  if (STATE_REF) STATE_REF.set(state).catch(console.error);
+}
+
+/* ================================================
+   UTILS
+================================================ */
+let _uid = 0;
+function uid() { return 'u' + Date.now() + (++_uid); }
+
+function today() { return new Date().toISOString().split('T')[0]; }
+
+function fmtDate(d) {
+  return new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+}
+
+function ck(choreId, kidId) { return choreId + ':' + kidId; }
+
+function isDone(state, choreId, kidId) {
+  const td = today();
+  return !!(state.completions[td] && state.completions[td][ck(choreId, kidId)]);
+}
+
+function kidChores(state, kidId) {
+  return state.chores.filter(c => c.assignedTo === 'both' || c.assignedTo === kidId);
+}
+
+function getKid(state, kidId) {
+  return state.kids.find(k => k.id === kidId);
+}
+
+function esc(s) {
+  const d = document.createElement('div');
+  d.textContent = String(s);
+  return d.innerHTML;
+}
+
+/* ================================================
+   APP ROUTER STATE
+================================================ */
+let activeKid = null;  // null = login screen
+let activeTab = 'chores';
+let adminOpen = false;
+let adminAuth = false;
+
+function gotoLogin() {
+  activeKid = null;
+  activeTab = 'chores';
+  adminOpen = false;
+  render();
+}
+
+function gotoKid(kidId) {
+  activeKid = kidId;
+  activeTab = 'chores';
+  render();
+}
+
+function gotoTab(tab) {
+  activeTab = tab;
+  render();
+}
+
+/* ================================================
+   RENDER ORCHESTRATOR
+================================================ */
+function render() {
+  const app = document.getElementById('app');
+  if (adminOpen) {
+    app.innerHTML = renderAdmin();
+  } else if (!activeKid) {
+    app.innerHTML = renderLogin();
+  } else {
+    app.innerHTML = renderApp();
+  }
+}
+
+/* ================================================
+   LOGIN VIEW
+================================================ */
+function renderLogin() {
+  const s = getState();
+  return `
+  <div class="login-bg">
+    <div class="login-logo">🏆</div>
+    <h1 class="login-title">Chore Champions</h1>
+    <p class="login-sub">Who's playing today?</p>
+    <div class="login-cards">
+      ${s.kids.map(k => `
+        <div class="login-card" data-action="login" data-kid="${k.id}" role="button" tabindex="0">
+          <span class="lc-avatar">${k.emoji}</span>
+          <span class="lc-name">${esc(k.name)}</span>
+          <span class="lc-pts">⭐ ${k.points} pts</span>
+        </div>
+      `).join('')}
+    </div>
+    <button class="login-admin-btn" data-action="open-admin">🔒 Parent Panel</button>
+  </div>`;
+}
+
+/* ================================================
+   APP SHELL
+================================================ */
+function renderApp() {
+  const s = getState();
+  const kid = getKid(s, activeKid);
+  if (!kid) { activeKid = null; return renderLogin(); }
+  const k2 = activeKid === 'kid2';
+  const kClass = k2 ? 'k2' : 'k1';
+
+  let content = '';
+  if (activeTab === 'chores')      content = renderChores(s, kid);
+  else if (activeTab === 'shop')   content = renderShop(s, kid);
+  else if (activeTab === 'board')  content = renderBoard(s);
+
+  return `
+  <header class="app-header">
+    <span class="h-avatar">${kid.emoji}</span>
+    <div class="h-name">${esc(kid.name)}</div>
+    <div class="h-pts ${kClass}" id="hpts">⭐ ${kid.points}</div>
+    <button class="h-logout" data-action="logout" title="Switch player">↩</button>
+  </header>
+  <div class="tab-content" id="tc">${content}</div>
+  <nav class="bottom-nav">
+    <button class="nav-btn ${activeTab==='chores'?'active '+kClass:''}" data-action="tab" data-tab="chores">
+      <span class="ni">✅</span>Chores
+    </button>
+    <button class="nav-btn ${activeTab==='shop'?'active '+kClass:''}" data-action="tab" data-tab="shop">
+      <span class="ni">🛒</span>Rewards
+    </button>
+    <button class="nav-btn ${activeTab==='board'?'active '+kClass:''}" data-action="tab" data-tab="board">
+      <span class="ni">🏆</span>Rankings
+    </button>
+  </nav>`;
+}
+
+/* ================================================
+   CHORES TAB
+================================================ */
+function renderChores(s, kid) {
+  const chores = kidChores(s, kid.id);
+  const done = chores.filter(c => isDone(s, c.id, kid.id));
+  const pct = chores.length ? Math.round(done.length / chores.length * 100) : 0;
+  const kClass = kid.id === 'kid2' ? 'k2' : 'k1';
+  const allDone = chores.length > 0 && done.length === chores.length;
+
+  return `
+  <div class="section-hd">
+    <h2 class="section-title">Today's Chores</h2>
+    <span class="section-date">${fmtDate(today())}</span>
+  </div>
+  <div class="prog-card">
+    <div class="prog-row">
+      <span>${done.length} of ${chores.length} done</span>
+      <strong>${pct}%</strong>
+    </div>
+    <div class="prog-track">
+      <div class="prog-fill ${kClass}" style="width:${pct}%"></div>
+    </div>
+  </div>
+  ${allDone ? `
+  <div class="all-done">
+    <div class="ad-icon">🎉</div>
+    <div class="ad-title">All done for today!</div>
+    <div class="ad-sub">Amazing work, ${esc(kid.name)}!</div>
+  </div>` : ''}
+  ${chores.length === 0
+    ? `<div class="empty"><span class="ei">📋</span><p>No chores assigned yet.<br>Ask a parent to add some!</p></div>`
+    : chores.map(c => {
+        const done = isDone(s, c.id, kid.id);
+        return `
+        <div class="chore-item ${done ? 'done' : ''}" data-action="toggle" data-chore="${c.id}" data-kid="${kid.id}" role="checkbox" aria-checked="${done}" tabindex="0">
+          <div class="chore-cb">${done ? '✓' : ''}</div>
+          <span class="chore-emoji">${c.emoji}</span>
+          <div class="chore-info">
+            <div class="chore-name">${esc(c.title)}</div>
+            <div class="chore-pts">+${c.points} ⭐</div>
+          </div>
+        </div>`;
+      }).join('')}`;
+}
+
+/* ================================================
+   SHOP TAB
+================================================ */
+function renderShop(s, kid) {
+  const kClass = kid.id === 'kid2' ? 'k2' : 'k1';
+  return `
+  <div class="shop-balance">
+    <div class="sb-label">Your Balance</div>
+    <div class="sb-amount">⭐ ${kid.points}</div>
+    <div class="sb-sub">points to spend</div>
+  </div>
+  <div class="section-title" style="margin-bottom:12px">Rewards Shop</div>
+  ${s.rewards.length === 0
+    ? `<div class="empty"><span class="ei">🛒</span><p>No rewards yet.<br>Ask a parent to add some!</p></div>`
+    : `<div class="rewards-grid">
+        ${s.rewards.map(r => {
+          const can = kid.points >= r.cost;
+          return `
+          <div class="reward-card ${can ? 'can' : 'broke'}">
+            <span class="r-emoji">${r.emoji}</span>
+            <div class="r-title">${esc(r.title)}</div>
+            <div class="r-cost">⭐ ${r.cost}</div>
+            <button class="r-btn ${kClass}" data-action="redeem" data-reward="${r.id}" data-kid="${kid.id}" ${can ? '' : 'disabled'}>
+              ${can ? 'Redeem!' : 'Need more ⭐'}
+            </button>
+          </div>`;
+        }).join('')}
+      </div>`}`;
+}
+
+/* ================================================
+   LEADERBOARD TAB
+================================================ */
+function renderBoard(s) {
+  const td = today();
+  const sorted = [...s.kids].sort((a, b) => b.totalEarned - a.totalEarned);
+  const maxEarned = Math.max(...s.kids.map(k => k.totalEarned), 1);
+
+  const todayData = s.kids.map(k => {
+    const chores = kidChores(s, k.id);
+    const doneTd = chores.filter(c => isDone(s, c.id, k.id));
+    return { kid: k, count: doneTd.length, pts: doneTd.reduce((acc, c) => acc + c.points, 0) };
+  });
+
+  return `
+  <div class="section-title" style="margin-bottom:14px">🏆 All-Time Rankings</div>
+  ${sorted.map((k, i) => {
+    const pct = Math.round(k.totalEarned / maxEarned * 100);
+    const kClass = k.id === 'kid1' ? 'k1' : 'k2';
+    const isLeader = i === 0 && k.totalEarned > 0;
+    const medal = isLeader ? '🥇' : (i === 1 ? '🥈' : '🥉');
+    return `
+    <div class="lb-item ${isLeader ? 'leader' : ''}">
+      <div class="lb-rank">${medal}</div>
+      <span class="lb-avatar">${k.emoji}</span>
+      <div class="lb-info">
+        <div class="lb-name">${esc(k.name)}</div>
+        <div class="lb-total">${k.totalEarned} <small>pts earned total</small></div>
+        <div class="lb-bar-track">
+          <div class="lb-bar-fill ${kClass}" style="width:${pct}%"></div>
+        </div>
+      </div>
+    </div>`;
+  }).join('')}
+
+  <div class="section-title" style="margin:20px 0 12px">Today's Progress</div>
+  <div class="stats-grid">
+    ${todayData.map(({ kid, count, pts }) => `
+    <div class="stat-card ${kid.id === 'kid1' ? 'k1' : 'k2'}">
+      <div class="stat-avatar">${kid.emoji}</div>
+      <div class="stat-val ${kid.id === 'kid1' ? 'k1' : 'k2'}">+${pts}</div>
+      <div class="stat-lbl">pts today</div>
+      <div class="stat-sub">${count} chore${count !== 1 ? 's' : ''} done</div>
+    </div>`).join('')}
+  </div>
+
+  <div class="section-title" style="margin:20px 0 12px">Current Balance</div>
+  <div class="stats-grid">
+    ${s.kids.map(k => `
+    <div class="stat-card ${k.id === 'kid1' ? 'k1' : 'k2'}">
+      <div class="stat-avatar">${k.emoji}</div>
+      <div class="stat-val gold">⭐${k.points}</div>
+      <div class="stat-lbl">to spend</div>
+    </div>`).join('')}
+  </div>`;
+}
+
+/* ================================================
+   ADMIN VIEW
+================================================ */
+function renderAdmin() {
+  const s = getState();
+  return `
+  <div class="admin-wrap">
+    <div class="admin-hd">
+      <button class="admin-back" data-action="close-admin">←</button>
+      <div>
+        <div style="font-size:20px;font-weight:900">🔒 Parent Panel</div>
+        <div style="font-size:12px;color:var(--muted)">Manage chores, rewards and kids</div>
+      </div>
+    </div>
+
+    <!-- Kids -->
+    <div class="admin-section">
+      <div class="admin-sh">Kids</div>
+      ${s.kids.map(k => `
+      <div class="admin-row">
+        <span class="admin-row-emoji">${k.emoji}</span>
+        <div class="admin-row-info">
+          <div class="admin-row-title">${esc(k.name)}</div>
+          <div class="admin-row-sub">⭐ ${k.points} balance · ${k.totalEarned} total earned</div>
+        </div>
+        <button class="admin-edit-btn" data-action="edit-kid" data-kid="${k.id}">Edit</button>
+      </div>`).join('')}
+    </div>
+
+    <!-- Chores -->
+    <div class="admin-section">
+      <div class="admin-sh">
+        Chores
+        <button class="admin-sh-add" data-action="add-chore">+ Add</button>
+      </div>
+      ${s.chores.length === 0 ? `<div class="admin-empty">No chores yet</div>` : ''}
+      ${s.chores.map(c => {
+        const who = c.assignedTo === 'both' ? 'Both kids' : (getKid(s, c.assignedTo)?.name || c.assignedTo);
+        return `
+        <div class="admin-row">
+          <span class="admin-row-emoji">${c.emoji}</span>
+          <div class="admin-row-info">
+            <div class="admin-row-title">${esc(c.title)}</div>
+            <div class="admin-row-sub">+${c.points} pts · ${esc(who)}</div>
+          </div>
+          <button class="admin-del" data-action="del-chore" data-chore="${c.id}" title="Delete">🗑</button>
+        </div>`;
+      }).join('')}
+    </div>
+
+    <!-- Rewards -->
+    <div class="admin-section">
+      <div class="admin-sh">
+        Rewards
+        <button class="admin-sh-add" data-action="add-reward">+ Add</button>
+      </div>
+      ${s.rewards.length === 0 ? `<div class="admin-empty">No rewards yet</div>` : ''}
+      ${s.rewards.map(r => `
+      <div class="admin-row">
+        <span class="admin-row-emoji">${r.emoji}</span>
+        <div class="admin-row-info">
+          <div class="admin-row-title">${esc(r.title)}</div>
+          <div class="admin-row-sub">⭐ ${r.cost} pts</div>
+        </div>
+        <button class="admin-del" data-action="del-reward" data-reward="${r.id}" title="Delete">🗑</button>
+      </div>`).join('')}
+    </div>
+
+    <!-- Redemption History -->
+    ${s.redemptions.length > 0 ? `
+    <div class="admin-section">
+      <div class="admin-sh">Recent Redemptions</div>
+      ${s.redemptions.slice(-12).reverse().map(r => {
+        const k = getKid(s, r.kidId);
+        return `
+        <div class="admin-row">
+          <span class="admin-row-emoji">${r.rewardEmoji || '🎁'}</span>
+          <div class="admin-row-info">
+            <div class="admin-row-title">${esc(r.rewardTitle)}</div>
+            <div class="admin-row-sub">${k ? k.emoji + ' ' + esc(k.name) : '?'} · ${r.date} · -${r.cost} pts</div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>` : ''}
+
+    <!-- Change PIN -->
+    <div class="admin-section">
+      <div class="admin-sh">Security</div>
+      <div class="admin-row">
+        <span class="admin-row-emoji">🔑</span>
+        <div class="admin-row-info">
+          <div class="admin-row-title">Parent PIN</div>
+          <div class="admin-row-sub">Currently set (tap to change)</div>
+        </div>
+        <button class="admin-edit-btn" data-action="change-pin">Change</button>
+      </div>
+    </div>
+
+    <!-- Danger Zone -->
+    <div class="danger-zone">
+      <div class="admin-sh">⚠️ Danger Zone</div>
+      <div class="danger-btns">
+        <button class="danger-btn" data-action="reset-pts">🔄 Reset All Points to 0</button>
+        <button class="danger-btn" data-action="clear-all">💥 Clear Everything &amp; Start Over</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ================================================
+   MODAL HELPERS
+================================================ */
+function showModal(html) {
+  closeModal();
+  document.body.insertAdjacentHTML('beforeend',
+    `<div class="modal-overlay" id="modal-root">${html}</div>`);
+}
+
+function closeModal() {
+  const m = document.getElementById('modal-root');
+  if (m) m.remove();
+}
+
+function confirmModal({ emoji = '', title, text, okLabel = 'Confirm', okClass = 'btn-primary', onOk }) {
+  const btnId = uid();
+  showModal(`
+    <div class="modal">
+      ${emoji ? `<span class="modal-emoji">${emoji}</span>` : ''}
+      <div class="modal-title">${esc(title)}</div>
+      <p class="modal-text">${text}</p>
+      <div class="modal-btns">
+        <button class="btn btn-ghost" data-action="close-modal">Cancel</button>
+        <button class="btn ${okClass}" id="${btnId}">${okLabel}</button>
+      </div>
+    </div>`);
+  document.getElementById(btnId).addEventListener('click', () => { closeModal(); onOk(); });
+}
+
+function successModal({ emoji = '🎉', title, text, btnLabel = 'Awesome!' }) {
+  showModal(`
+    <div class="modal">
+      <span class="modal-emoji">${emoji}</span>
+      <div class="modal-title">${esc(title)}</div>
+      <p class="modal-text">${text}</p>
+      <button class="btn btn-green btn-full" data-action="close-modal">${btnLabel} 🎊</button>
+    </div>`);
+}
+
+function formModal({ emoji = '', title, fields, okLabel = 'Save', onOk }) {
+  const btnId = uid();
+  const fieldsHtml = fields.map(f => {
+    if (f.type === 'select') {
+      return `<div class="form-field">
+        <label class="form-label">${f.label}</label>
+        <select class="form-select" id="ff-${f.name}">
+          ${f.options.map(o => `<option value="${o.value}" ${o.selected?'selected':''}>${esc(o.label)}</option>`).join('')}
+        </select>
+      </div>`;
+    }
+    return `<div class="form-field">
+      <label class="form-label">${f.label}</label>
+      <input type="${f.type||'text'}" class="form-input" id="ff-${f.name}"
+        placeholder="${f.placeholder||''}" value="${esc(f.value||'')}"
+        ${f.min!=null?`min="${f.min}"`:''}
+        ${f.maxLength?`maxlength="${f.maxLength}"`:''}
+        autocomplete="off">
+    </div>`;
+  }).join('');
+
+  showModal(`
+    <div class="modal">
+      ${emoji ? `<span class="modal-emoji">${emoji}</span>` : ''}
+      <div class="modal-title">${esc(title)}</div>
+      <div style="margin-top:14px">${fieldsHtml}</div>
+      <div class="modal-btns" style="margin-top:8px">
+        <button class="btn btn-ghost" data-action="close-modal">Cancel</button>
+        <button class="btn btn-primary" id="${btnId}">${okLabel}</button>
+      </div>
+    </div>`);
+
+  document.getElementById(btnId).addEventListener('click', () => {
+    const vals = {};
+    fields.forEach(f => {
+      const el = document.getElementById('ff-' + f.name);
+      vals[f.name] = el ? el.value : '';
+    });
+    onOk(vals);
+  });
+}
+
+/* ================================================
+   ACTIONS
+================================================ */
+function doToggle(choreId, kidId) {
+  const s = getState();
+  const td = today();
+  if (!s.completions[td]) s.completions[td] = {};
+  const key = ck(choreId, kidId);
+  const kid = getKid(s, kidId);
+  const chore = s.chores.find(c => c.id === choreId);
+  if (!kid || !chore) return;
+
+  const wasDone = !!s.completions[td][key];
+  if (wasDone) {
+    delete s.completions[td][key];
+    kid.points = Math.max(0, kid.points - chore.points);
+    kid.totalEarned = Math.max(0, kid.totalEarned - chore.points);
+    showToast('-' + chore.points + ' ⭐', true);
+  } else {
+    s.completions[td][key] = true;
+    kid.points += chore.points;
+    kid.totalEarned += chore.points;
+    showToast('+' + chore.points + ' ⭐');
+
+    // Check all-done
+    const allChores = kidChores(s, kidId);
+    const allDone = allChores.every(c => s.completions[td][ck(c.id, kidId)]);
+    if (allDone) setTimeout(launchConfetti, 200);
+  }
+
+  saveState(s);
+
+  // Optimistic partial update (re-render tab content only)
+  const tc = document.getElementById('tc');
+  const hpts = document.getElementById('hpts');
+  if (hpts) hpts.textContent = '⭐ ' + kid.points;
+  if (tc) {
+    const freshS = getState();
+    tc.innerHTML = renderChores(freshS, getKid(freshS, kidId));
+    // pop animation
+    const item = tc.querySelector(`[data-chore="${choreId}"]`);
+    if (item && !wasDone) {
+      const kClass = kidId === 'kid2' ? 'pop-k2' : 'pop-k1';
+      item.classList.add(kClass);
+      setTimeout(() => item.classList.remove(kClass), 500);
+    }
+  }
+}
+
+function doRedeem(rewardId, kidId) {
+  const s = getState();
+  const kid = getKid(s, kidId);
+  const reward = s.rewards.find(r => r.id === rewardId);
+  if (!kid || !reward || kid.points < reward.cost) return;
+
+  confirmModal({
+    emoji: reward.emoji,
+    title: 'Redeem ' + reward.title + '?',
+    text: `This costs <strong>${reward.cost} ⭐</strong>.<br>You have <strong>${kid.points} ⭐</strong>.`,
+    okLabel: `Spend ${reward.cost} ⭐`,
+    onOk: () => {
+      const s2 = getState();
+      const k2 = getKid(s2, kidId);
+      const rw = s2.rewards.find(r => r.id === rewardId);
+      if (!k2 || !rw || k2.points < rw.cost) return;
+      k2.points -= rw.cost;
+      s2.redemptions.push({ kidId, rewardId, rewardTitle: rw.title, rewardEmoji: rw.emoji, cost: rw.cost, date: today() });
+      saveState(s2);
+      showToast('-' + rw.cost + ' ⭐', true);
+      // Re-render shop
+      const tc = document.getElementById('tc');
+      const hpts = document.getElementById('hpts');
+      if (hpts) hpts.textContent = '⭐ ' + k2.points;
+      if (tc) tc.innerHTML = renderShop(getState(), getKid(getState(), kidId));
+      setTimeout(() => {
+        successModal({
+          emoji: rw.emoji,
+          title: 'Reward Unlocked!',
+          text: `<strong>${esc(rw.title)}</strong> is yours! 🎉<br>Go ask a parent to activate it.`,
+          btnLabel: 'Woohoo'
+        });
+      }, 50);
+    }
+  });
+}
+
+function doOpenAdmin() {
+  if (adminAuth) {
+    adminOpen = true;
+    activeKid = null;
+    render();
+    return;
+  }
+  // Show PIN modal
+  const btnId = uid();
+  showModal(`
+    <div class="modal">
+      <span class="modal-emoji">🔒</span>
+      <div class="modal-title">Parent Panel</div>
+      <p class="modal-text">Enter your PIN to continue</p>
+      <div class="pin-wrap">
+        <input type="password" class="pin-field" id="pin-input" placeholder="••••" maxlength="8" autocomplete="off">
+        <div class="pin-err" id="pin-err"></div>
+      </div>
+      <div class="modal-btns">
+        <button class="btn btn-ghost" data-action="close-modal">Cancel</button>
+        <button class="btn btn-primary" id="${btnId}">Enter</button>
+      </div>
+    </div>`);
+
+  const tryPin = () => {
+    const s = getState();
+    const inp = document.getElementById('pin-input');
+    const err = document.getElementById('pin-err');
+    if (!inp) return;
+    if (inp.value === s.adminPin) {
+      adminAuth = true;
+      adminOpen = true;
+      activeKid = null;
+      closeModal();
+      render();
+    } else {
+      if (err) err.textContent = 'Wrong PIN, try again';
+      inp.value = '';
+      inp.focus();
+    }
+  };
+  document.getElementById(btnId).addEventListener('click', tryPin);
+  setTimeout(() => {
+    const inp = document.getElementById('pin-input');
+    if (inp) {
+      inp.focus();
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') tryPin(); });
+    }
+  }, 50);
+}
+
+function doEditKid(kidId) {
+  const s = getState();
+  const kid = getKid(s, kidId);
+  if (!kid) return;
+  formModal({
+    emoji: kid.emoji,
+    title: 'Edit ' + kid.name,
+    fields: [
+      { name: 'emoji', label: 'Avatar Emoji', value: kid.emoji, placeholder: '🦁' },
+      { name: 'name', label: 'Name', value: kid.name, placeholder: 'Enter name' },
+    ],
+    onOk: (v) => {
+      const s2 = getState();
+      const k = getKid(s2, kidId);
+      if (k) {
+        if (v.name.trim()) k.name = v.name.trim();
+        if (v.emoji.trim()) k.emoji = v.emoji.trim();
+      }
+      saveState(s2);
+      closeModal();
+      render();
+    }
+  });
+}
+
+function doAddChore() {
+  const s = getState();
+  formModal({
+    emoji: '✅',
+    title: 'Add a Chore',
+    fields: [
+      { name: 'emoji', label: 'Emoji', placeholder: '🧹', value: '' },
+      { name: 'title', label: 'Chore Name', placeholder: 'e.g. Make your bed' },
+      { name: 'points', label: 'Points Value', type: 'number', placeholder: '10', value: '10', min: 1 },
+      { name: 'assignedTo', label: 'Assigned To', type: 'select', options: [
+        { value: 'both', label: 'Both kids', selected: true },
+        ...s.kids.map(k => ({ value: k.id, label: k.name })),
+      ]},
+    ],
+    okLabel: 'Add Chore',
+    onOk: (v) => {
+      if (!v.title.trim()) return;
+      const s2 = getState();
+      s2.chores.push({
+        id: uid(),
+        title: v.title.trim(),
+        emoji: v.emoji.trim() || '✅',
+        points: Math.max(1, parseInt(v.points) || 10),
+        assignedTo: v.assignedTo,
+      });
+      saveState(s2);
+      closeModal();
+      render();
+    }
+  });
+}
+
+function doDelChore(choreId) {
+  const s = getState();
+  const chore = s.chores.find(c => c.id === choreId);
+  if (!chore) return;
+  confirmModal({
+    emoji: '🗑️',
+    title: 'Delete Chore?',
+    text: `Remove "<strong>${esc(chore.title)}</strong>"? This can't be undone.`,
+    okLabel: 'Delete',
+    okClass: 'btn-red',
+    onOk: () => {
+      const s2 = getState();
+      s2.chores = s2.chores.filter(c => c.id !== choreId);
+      saveState(s2);
+      render();
+    }
+  });
+}
+
+function doAddReward() {
+  formModal({
+    emoji: '🎁',
+    title: 'Add a Reward',
+    fields: [
+      { name: 'emoji', label: 'Emoji', placeholder: '🎮', value: '' },
+      { name: 'title', label: 'Reward Name', placeholder: 'e.g. Extra screen time' },
+      { name: 'cost', label: 'Points Cost', type: 'number', placeholder: '50', value: '50', min: 1 },
+    ],
+    okLabel: 'Add Reward',
+    onOk: (v) => {
+      if (!v.title.trim()) return;
+      const s2 = getState();
+      s2.rewards.push({
+        id: uid(),
+        title: v.title.trim(),
+        emoji: v.emoji.trim() || '🎁',
+        cost: Math.max(1, parseInt(v.cost) || 50),
+      });
+      saveState(s2);
+      closeModal();
+      render();
+    }
+  });
+}
+
+function doDelReward(rewardId) {
+  const s = getState();
+  const reward = s.rewards.find(r => r.id === rewardId);
+  if (!reward) return;
+  confirmModal({
+    emoji: '🗑️',
+    title: 'Delete Reward?',
+    text: `Remove "<strong>${esc(reward.title)}</strong>"?`,
+    okLabel: 'Delete',
+    okClass: 'btn-red',
+    onOk: () => {
+      const s2 = getState();
+      s2.rewards = s2.rewards.filter(r => r.id !== rewardId);
+      saveState(s2);
+      render();
+    }
+  });
+}
+
+function doChangePin() {
+  const btnId = uid();
+  showModal(`
+    <div class="modal">
+      <span class="modal-emoji">🔑</span>
+      <div class="modal-title">Change PIN</div>
+      <div class="pin-wrap">
+        <input type="password" class="pin-field" id="new-pin" placeholder="New PIN" maxlength="8" autocomplete="new-password">
+        <div class="pin-err" id="pin-err2"></div>
+      </div>
+      <div class="modal-btns">
+        <button class="btn btn-ghost" data-action="close-modal">Cancel</button>
+        <button class="btn btn-primary" id="${btnId}">Save PIN</button>
+      </div>
+    </div>`);
+  document.getElementById(btnId).addEventListener('click', () => {
+    const inp = document.getElementById('new-pin');
+    const err = document.getElementById('pin-err2');
+    if (!inp) return;
+    const val = inp.value.trim();
+    if (val.length < 2) { if (err) err.textContent = 'PIN must be at least 2 characters'; return; }
+    const s = getState();
+    s.adminPin = val;
+    saveState(s);
+    closeModal();
+    successModal({ emoji: '🔑', title: 'PIN Changed!', text: 'Your new PIN has been saved.', btnLabel: 'Got it' });
+  });
+  setTimeout(() => { const inp = document.getElementById('new-pin'); if (inp) inp.focus(); }, 50);
+}
+
+function doResetPoints() {
+  confirmModal({
+    emoji: '🔄',
+    title: 'Reset All Points?',
+    text: 'This sets everyone\'s balance to 0. Total earned history is also cleared. Cannot be undone.',
+    okLabel: 'Reset Points',
+    okClass: 'btn-red',
+    onOk: () => {
+      const s = getState();
+      s.kids.forEach(k => { k.points = 0; k.totalEarned = 0; });
+      saveState(s);
+      render();
+    }
+  });
+}
+
+function doClearAll() {
+  confirmModal({
+    emoji: '💥',
+    title: 'Clear Everything?',
+    text: 'This deletes ALL data: points, history, chores, and rewards. You\'ll start completely fresh. Cannot be undone!',
+    okLabel: 'Delete Everything',
+    okClass: 'btn-red',
+    onOk: () => {
+      STATE_REF.delete().catch(console.error);
+      memState = null;
+      appReady = false;
+      adminAuth = false;
+      adminOpen = false;
+      activeKid = null;
+      showLoadingScreen();
+      // onSnapshot will fire after delete and re-create defaults
+    }
+  });
+}
+
+/* ================================================
+   POINT TOAST
+================================================ */
+let _toastTimer = null;
+function showToast(text, neg = false) {
+  const el = document.getElementById('point-toast');
+  if (!el) return;
+  if (_toastTimer) { clearTimeout(_toastTimer); el.classList.remove('show'); }
+  el.textContent = text;
+  el.classList.toggle('neg', neg);
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => { el.classList.add('show'); });
+  });
+  _toastTimer = setTimeout(() => { el.classList.remove('show'); _toastTimer = null; }, 1600);
+}
+
+/* ================================================
+   CONFETTI
+================================================ */
+function launchConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const colors = ['#7c3aed','#e11d48','#d97706','#059669','#2563eb','#db2777','#f59e0b'];
+  const shapes = ['rect','circle','triangle'];
+  const particles = Array.from({ length: 140 }, () => ({
+    x: Math.random() * canvas.width,
+    y: -20 - Math.random() * 60,
+    vx: (Math.random() - 0.5) * 5,
+    vy: 2 + Math.random() * 4,
+    r: 4 + Math.random() * 6,
+    c: colors[Math.floor(Math.random() * colors.length)],
+    angle: Math.random() * Math.PI * 2,
+    spin: (Math.random() - 0.5) * 0.18,
+    shape: shapes[Math.floor(Math.random() * shapes.length)],
+  }));
+  let frame = 0;
+  const TOTAL = 160;
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const alpha = Math.max(0, 1 - frame / TOTAL);
+    particles.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.06;
+      p.angle += p.spin;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.angle);
+      ctx.fillStyle = p.c;
+      if (p.shape === 'circle') {
+        ctx.beginPath(); ctx.arc(0, 0, p.r, 0, Math.PI * 2); ctx.fill();
+      } else if (p.shape === 'rect') {
+        ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r);
+      } else {
+        ctx.beginPath(); ctx.moveTo(0, -p.r); ctx.lineTo(p.r, p.r); ctx.lineTo(-p.r, p.r); ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+    });
+    frame++;
+    if (frame < TOTAL) requestAnimationFrame(draw);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  requestAnimationFrame(draw);
+}
+
+/* ================================================
+   EVENT DELEGATION
+================================================ */
+document.addEventListener('click', function(e) {
+  // Close modal on overlay click
+  const overlay = document.getElementById('modal-root');
+  if (overlay && e.target === overlay) { closeModal(); return; }
+
+  const el = e.target.closest('[data-action]');
+  if (!el) return;
+  const action = el.dataset.action;
+
+  switch (action) {
+    case 'login':        gotoKid(el.dataset.kid); break;
+    case 'logout':       gotoLogin(); break;
+    case 'tab':          gotoTab(el.dataset.tab); break;
+    case 'toggle':       doToggle(el.dataset.chore, el.dataset.kid); break;
+    case 'redeem':       doRedeem(el.dataset.reward, el.dataset.kid); break;
+    case 'open-admin':   doOpenAdmin(); break;
+    case 'close-admin':  adminOpen = false; adminAuth = false; gotoLogin(); break;
+    case 'close-modal':  closeModal(); break;
+    case 'edit-kid':     doEditKid(el.dataset.kid); break;
+    case 'add-chore':    doAddChore(); break;
+    case 'del-chore':    doDelChore(el.dataset.chore); break;
+    case 'add-reward':   doAddReward(); break;
+    case 'del-reward':   doDelReward(el.dataset.reward); break;
+    case 'change-pin':   doChangePin(); break;
+    case 'reset-pts':    doResetPoints(); break;
+    case 'clear-all':    doClearAll(); break;
+  }
+});
+
+// Keyboard: Enter on login cards
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') {
+    const focused = document.activeElement;
+    if (focused && focused.dataset.action === 'login') focused.click();
+  }
+});
+
+/* ================================================
+   LOADING / SETUP / ERROR SCREENS
+================================================ */
+const BG = 'min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;background:linear-gradient(150deg,#4f46e5,#7c3aed,#a21caf);color:white;';
+
+function showLoadingScreen() {
+  document.getElementById('app').innerHTML =
+    `<div style="${BG}"><div>
+      <div style="font-size:56px;margin-bottom:10px">🏆</div>
+      <div style="font-size:24px;font-weight:900;margin-bottom:6px">Chore Champions</div>
+      <div style="font-size:15px;opacity:0.75">Connecting…</div>
+      <div class="spinner"></div>
+    </div></div>`;
+}
+
+function showSetupScreen() {
+  document.getElementById('app').innerHTML = `
+  <div style="min-height:100vh;background:var(--bg);padding:24px;max-width:480px;margin:0 auto">
+    <div style="text-align:center;padding:32px 0 20px">
+      <div style="font-size:48px">🔧</div>
+      <h1 style="font-size:22px;font-weight:900;margin:12px 0 6px">Firebase Setup Required</h1>
+      <p style="color:var(--muted);font-size:14px;line-height:1.5">To sync across all devices you need a free Firebase database.<br>One-time setup, takes about 5 minutes.</p>
+    </div>
+    <div style="background:white;border-radius:16px;padding:20px;box-shadow:var(--shadow);margin-bottom:14px">
+      <div style="font-weight:800;margin-bottom:12px">📋 Setup Steps</div>
+      <ol style="color:var(--muted);font-size:14px;line-height:2;padding-left:20px">
+        <li>Go to <strong style="color:var(--text)">console.firebase.google.com</strong></li>
+        <li>Add project → skip Analytics → Create</li>
+        <li>Click the <strong style="color:var(--text)">&lt;/&gt; Web</strong> icon → Register app</li>
+        <li>Copy your <strong style="color:var(--text)">firebaseConfig</strong> object</li>
+        <li>Go to <strong style="color:var(--text)">Firestore Database → Create → Test mode</strong></li>
+        <li>Open <strong style="color:var(--text)">index.html</strong> in Notepad</li>
+        <li>Paste your values into the <strong style="color:var(--text)">FIREBASE_CONFIG</strong> section at the top of the &lt;script&gt;</li>
+        <li>Drag the file to <strong style="color:var(--text)">netlify.com/drop</strong> → bookmark the URL on all devices</li>
+      </ol>
+    </div>
+    <div style="background:#fef3c7;border:1.5px solid #d97706;border-radius:12px;padding:14px 16px;font-size:13px;color:#92400e;line-height:1.5">
+      💡 All devices must use the same Netlify URL. Data syncs in real time.
+    </div>
+  </div>`;
+}
+
+function showErrorScreen(err) {
+  document.getElementById('app').innerHTML =
+    `<div style="${BG}"><div>
+      <div style="font-size:48px;margin-bottom:12px">⚠️</div>
+      <div style="font-size:20px;font-weight:800;margin-bottom:8px">Connection Failed</div>
+      <div style="font-size:14px;opacity:0.8;margin-bottom:24px;line-height:1.5">
+        Could not reach the database.<br>Check your internet connection and try again.
+      </div>
+      <button onclick="location.reload()" style="background:white;color:#7c3aed;border:none;padding:13px 32px;border-radius:50px;font-size:15px;font-weight:800;cursor:pointer">
+        Try Again
+      </button>
+      ${err ? `<div style="font-size:11px;opacity:0.5;margin-top:14px">${err.code || err.message || ''}</div>` : ''}
+    </div></div>`;
+}
+
+/* ================================================
+   INIT
+================================================ */
+function initFirestore() {
+  if (!IS_CONFIGURED) { showSetupScreen(); return; }
+  showLoadingScreen();
+  firebase.initializeApp(FIREBASE_CONFIG);
+  db = firebase.firestore();
+  STATE_REF = db.collection('family').doc('state');
+  STATE_REF.onSnapshot(snap => {
+    if (snap.exists) {
+      memState = snap.data();
+    } else {
+      memState = JSON.parse(JSON.stringify(DEFAULTS));
+      STATE_REF.set(memState).catch(console.error);
+    }
+    if (!appReady) {
+      appReady = true;
+      render();
+    } else if (!document.getElementById('modal-root')) {
+      // Re-render on remote changes, but don't interrupt open modals
+      render();
+    }
+  }, err => showErrorScreen(err));
+}
+
+initFirestore();
+</script>
+</body>
+</html>
